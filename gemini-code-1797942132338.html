@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MutasiGen — Media Digital Interaktif Materi Mutasi Gen</title>
+  <style>
+    :root {
+      --bg: #f4f3ff;
+      --surface: #ffffff;
+      --rail: #ede9fe;
+      --text: #1e1b4b;
+      --muted: #55527a;
+      --primary: #3730a3;
+      --indigo: #4f46e5;
+      --violet: #7c3aed;
+      --sky: #0284c7;
+      --teal: #0d9488;
+      --green: #16a34a;
+      --yellow: #eab308;
+      --amber: #d97706;
+      --red: #dc2626;
+      --border: #ddd6fe;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, #e0e7ff 0%, transparent 40%),
+        radial-gradient(circle at 100% 0%, #f3e8ff 0%, transparent 38%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar pinggir lipat ala aplikasi AI */
+    aside.rail {
+      width: 284px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #ede9fe 0%, #e0e7ff 100%);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      transition: width 0.2s ease, padding 0.2s ease;
+      z-index: 40;
+    }
+    .shell.collapsed aside.rail { width: 0; padding: 0; border: none; overflow: hidden; }
+    .rail-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-weight: 800; color: var(--primary); font-size: 1rem; }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .id-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; }
+    .id-box strong { display: block; color: var(--primary); }
+    .id-box span { color: var(--muted); }
+    .rail-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .rail-tab {
+      border: 1px solid transparent; background: rgba(255,255,255,0.65); color: var(--muted);
+      font-weight: 700; font-size: 0.72rem; padding: 7px 3px; border-radius: 9px; cursor: pointer;
+    }
+    .rail-tab.active { background: #fff; color: var(--primary); border-color: var(--border); }
+    .rail-pane { display: none; flex-direction: column; gap: 5px; }
+    .rail-pane.active { display: flex; }
+    .nav-btn {
+      text-align: left; border: none; background: transparent; color: var(--text);
+      padding: 8px 10px; border-radius: 10px; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(79,70,229,0.1); }
+    .nav-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(55,48,163,0.1); }
+
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: linear-gradient(90deg, #1e1b4b, #3730a3, #6d28d9);
+      color: #fff; padding: 11px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .topbar-title { font-weight: 800; font-size: 0.98rem; }
+    .topbar-sub { font-size: 0.8rem; opacity: 0.9; margin-left: auto; }
+
+    main { width: 100%; max-width: 1000px; margin: 0 auto; padding: 24px 18px 68px; }
+    section.panel { display: none; }
+    section.panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; margin-bottom: 18px; box-shadow: 0 10px 28px rgba(55,48,163,0.06);
+    }
+    .hero {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #e0f2fe 100%);
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px;
+    }
+    h1, h2 { margin: 0 0 8px; color: var(--primary); }
+    h3 { margin: 18px 0 8px; font-size: 1.06rem; color: var(--text); }
+    .lead { color: var(--muted); margin: 0 0 14px; }
+
+    .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin: 10px 0 14px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--violet)); transition: width 0.25s ease; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .tile {
+      text-align: left; background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--indigo);
+      border-radius: 14px; padding: 14px; cursor: pointer;
+    }
+    .tile:nth-child(2n) { border-top-color: var(--violet); }
+    .tile:nth-child(3n) { border-top-color: var(--sky); }
+    .tile strong { display: block; color: var(--primary); margin-bottom: 3px; }
+    .tile span { font-size: 0.84rem; color: var(--muted); }
+
+    .box { border-left: 4px solid var(--indigo); background: #eef2ff; padding: 13px 15px; border-radius: 12px; margin: 10px 0; }
+    .box.violet { border-left-color: var(--violet); background: #f5f3ff; }
+    .box.sky { border-left-color: var(--sky); background: #f0f9ff; }
+    .box.teal { border-left-color: var(--teal); background: #f0fdfa; }
+    .box.amber { border-left-color: var(--amber); background: #fffbeb; }
+    .box.note { border-left-color: #64748b; background: #f8fafc; font-size: 0.88rem; }
+
+    /* Ilustrasi SVG / Space Gambar */
+    .img-space {
+      border: 2px dashed #c4b5fd; background: #faf5ff; border-radius: 16px;
+      padding: 12px; margin: 14px 0;
+    }
+    .img-space svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+    .img-cap { font-size: 0.82rem; color: var(--muted); margin-top: 6px; text-align: center; }
+
+    /* Kotak Basa DNA */
+    .dna-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 12px; background: #fafaff; border: 1px solid var(--border); border-radius: 12px; margin: 8px 0; }
+    .codon { display: inline-flex; gap: 4px; padding: 4px 6px; border-radius: 10px; background: #eef2ff; }
+    .b { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 0.88rem; }
+    .b-A { background: #2563eb; }
+    .b-T { background: #7c3aed; }
+    .b-G { background: #0d9488; }
+    .b-C { background: #4f46e5; }
+    .b.mut { outline: 3px solid #facc15; box-shadow: 0 0 0 2px #1e1b4b; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+    .btn { border: none; background: var(--indigo); color: #fff; padding: 9px 15px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .btn:hover { background: var(--primary); }
+    .btn.violet { background: var(--violet); }
+    .btn.teal { background: var(--teal); }
+    .btn.ghost { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn.danger { background: #fee2e2; color: var(--red); }
+    .btn.sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    label.q { display: block; font-weight: 700; margin: 12px 0 5px; }
+    input[type="text"], input[type="date"], textarea, select {
+      width: 100%; font-family: inherit; font-size: 0.93rem; padding: 9px 12px;
+      border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    table.lk-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    table.lk-table th, table.lk-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    table.lk-table th { background: #eef2ff; color: var(--primary); }
+
+    .step-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .step-tab { border: 1px solid var(--border); background: #fff; padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 0.84rem; cursor: pointer; }
+    .step-tab.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .step-pane { display: none; }
+    .step-pane.active { display: block; }
+
+    .mood-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 14px; cursor: pointer; background: #fff;
+    }
+    .mood-card.active.g { border-color: var(--green); background: #f0fdf4; }
+    .mood-card.active.y { border-color: var(--yellow); background: #fefce8; }
+    .mood-card.active.r { border-color: var(--red); background: #fef2f2; }
+
+    .archive-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.83rem; }
+    .archive-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .fb { margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 0.9rem; display: none; }
+    .fb.ok { display: block; background: #dcfce7; color: #166534; }
+    .fb.err { display: block; background: #fee2e2; color: #991b1b; }
+
+    .badge-done { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #dcfce7; color: #166534; }
+
+    @media (max-width: 860px) {
+      aside.rail { position: fixed; left: 0; top: 0; box-shadow: 0 14px 36px rgba(0,0,0,0.2); }
+    }
+    @media print {
+      aside.rail, .topbar, .controls, .step-tabs, .no-print { display: none !important; }
+      section.panel { display: block !important; }
+      main { max-width: 100%; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <!-- SIDEBAR PINGGIR ALA APLIKASI AI -->
+    <aside class="rail">
+      <div class="rail-head">
+        <span class="brand">MutasiGen</span>
+        <button class="icon-btn" id="closeRail">✕</button>
+      </div>
+      <div class="id-box">
+        <strong id="sideName">Belum isi identitas</strong>
+        <span id="sideMeta">Kelas • Kelompok</span>
+      </div>
+      <div class="rail-tabs">
+        <button class="rail-tab active" data-rp="nav">Menu</button>
+        <button class="rail-tab" data-rp="arsip">Arsip (<span id="nArsip">0</span>)</button>
+        <button class="rail-tab" data-rp="sampah">Sampah (<span id="nSampah">0</span>)</button>
+        <button class="rail-tab" data-rp="profil">Profil</button>
+      </div>
+
+      <div id="rp-nav" class="rail-pane active">
+        <button class="nav-btn active" data-go="beranda">Beranda &amp; CP/TP</button>
+        <button class="nav-btn" data-go="pemantik">Pertanyaan Pemantik</button>
+        <button class="nav-btn" data-go="materi">Materi (7 Halaman)</button>
+        <button class="nav-btn" data-go="lab">Lab Deteksi Mutasi Gen</button>
+        <button class="nav-btn" data-go="lkpd">E-LKPD Penyelidikan</button>
+        <button class="nav-btn" data-go="asesmen">Asesmen (10 PG + 3 Uraian)</button>
+        <button class="nav-btn" data-go="refleksi">Misi Terakhir: Detektif DNA</button>
+        <button class="nav-btn" data-go="papan">Papan Kelas (Terpisah)</button>
+      </div>
+
+      <div id="rp-arsip" class="rail-pane"><div id="arsipBox"></div></div>
+      <div id="rp-sampah" class="rail-pane"><div id="sampahBox"></div></div>
+      <div id="rp-profil" class="rail-pane">
+        <label class="q" style="margin-top:0" for="pNama">Nama</label>
+        <input type="text" id="pNama" placeholder="Nama peserta didik" />
+        <label class="q" for="pKelas">Kelas</label>
+        <input type="text" id="pKelas" placeholder="Contoh: IX-D / XI MIPA" />
+        <label class="q" for="pKel">Kelompok</label>
+        <input type="text" id="pKel" placeholder="Contoh: Kelompok 1" />
+        <label class="q" for="pTgl">Tanggal</label>
+        <input type="date" id="pTgl" />
+        <div class="controls"><button class="btn danger sm" id="resetLocal">Reset Lokal</button></div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <div class="topbar">
+        <button class="icon-btn" id="toggleRail">☰ Menu</button>
+        <span class="topbar-title">MutasiGen — Media Digital Interaktif Materi Mutasi Gen</span>
+        <span class="topbar-sub" id="topSec">Beranda &amp; CP/TP</span>
+      </div>
+
+      <main>
+        <!-- BERANDA + CP & TP -->
+        <section id="beranda" class="panel active">
+          <div class="card">
+            <div class="hero">
+              <h1>Media Digital Interaktif Materi Mutasi Gen</h1>
+              <p class="lead">Eksplorasi genetika berbasis <em>Discovery Learning</em> &amp; <em>Deep Learning</em> — lengkap dengan ilustrasi sel darah merah, materi 7 halaman, lab deteksi mutasi, E-LKPD, asesmen, game refleksi, dan papan kelas terpisah.</p>
+            </div>
+            <div class="box">
+              <strong>Capaian Pembelajaran (CP — Fase D):</strong> Pada akhir Fase D, peserta didik diharapkan mampu memahami konsep genetika, memahami struktur materi genetik secara sederhana serta menganalisis perubahan urutan basa pada mutasi gen, faktor penyebabnya (mutagen), dan dampaknya. Peserta didik juga mampu menerapkan keterampilan proses sains melalui kegiatan mengamati, mengidentifikasi permasalahan, mengumpulkan dan menganalisis informasi, menarik kesimpulan, serta mengomunikasikan hasil temuannya.
+            </div>
+            <div class="grid-3">
+              <div class="box sky"><strong>Mindful Learning (TP)</strong><br/>Peserta didik mampu mengamati dan mengidentifikasi perubahan urutan basa nitrogen pada DNA melalui kegiatan eksplorasi Lab Deteksi Mutasi secara teliti.</div>
+              <div class="box violet"><strong>Meaningful Learning (TP)</strong><br/>Peserta didik mampu menganalisis perbedaan jenis mutasi gen, menjelaskan hubungan perubahan urutan basa nitrogen dengan pembentukan protein, serta mengaitkannya dengan fenomena nyata dalam kehidupan berdasarkan hasil eksplorasi.</div>
+              <div class="box teal"><strong>Joyful Learning (TP)</strong><br/>Peserta didik mampu berpartisipasi aktif dan antusias dalam kegiatan eksplorasi simulasi digital, diskusi kelompok, dan pengerjaan E-LKPD untuk menemukan konsep mutasi gen.</div>
+            </div>
+            <div class="grid-2" style="margin-top:14px">
+              <button class="tile" data-go="pemantik"><strong>1. Pertanyaan Pemantik</strong><span>Ilustrasi sel darah merah normal vs sabit &amp; 5 pertanyaan.</span></button>
+              <button class="tile" data-go="materi"><strong>2. Materi Pembelajaran (7 Halaman)</strong><span>DNA, A-T/G-C, jenis mutasi, transkripsi/translasi, mutagen, HBB, rangkuman.</span></button>
+              <button class="tile" data-go="lab"><strong>3. Lab Deteksi Mutasi Gen</strong><span>Misi 1–3, Misi Tantangan, Kesimpulan, progres &amp; umpan balik.</span></button>
+              <button class="tile" data-go="lkpd"><strong>4. E-LKPD Penyelidikan</strong><span>Tabel Kegiatan 1, alur DNA→RNA→Protein, kasus sabit, presentasi, cetak/unduh.</span></button>
+              <button class="tile" data-go="asesmen"><strong>5. Asesmen (10 PG + 3 Uraian)</strong><span>1 PG/halaman, nilai PG terpisah dari uraian, pembahasan &amp; cetak/unduh.</span></button>
+              <button class="tile" data-go="refleksi"><strong>6. Misi Terakhir: Detektif DNA</strong><span>Scan 🟢🟡🔴, penemuan, pesan untuk diri, tanpa skor, cetak/unduh.</span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PERTANYAAN PEMANTIK -->
+        <section id="pemantik" class="panel">
+          <div class="card">
+            <h2>Pertanyaan Pemantik</h2>
+            <div class="img-space">
+              <svg viewBox="0 0 860 220" role="img" aria-label="Ilustrasi sel darah merah normal dan sel darah merah berbentuk sabit">
+                <rect width="860" height="220" rx="12" fill="#fff"/>
+                <line x1="430" y1="14" x2="430" y2="206" stroke="#cbd5e1" stroke-dasharray="6 6"/>
+                <rect x="24" y="18" width="382" height="184" rx="14" fill="#fef2f2" stroke="#fecaca"/>
+                <text x="215" y="48" text-anchor="middle" font-weight="800" fill="#991b1b">Sel Darah Merah Normal (Bikonkaf)</text>
+                <ellipse cx="120" cy="118" rx="64" ry="38" fill="#ef4444"/>
+                <ellipse cx="120" cy="118" rx="34" ry="18" fill="#fca5a5"/>
+                <text x="285" y="98" font-size="13" fill="#334155">• Fleksibel &amp; mudah mengalir</text>
+                <text x="285" y="124" font-size="13" fill="#334155">• Mengangkut O₂ optimal</text>
+                <text x="285" y="150" font-size="13" fill="#334155">• Minim penyumbatan</text>
+
+                <rect x="454" y="18" width="382" height="184" rx="14" fill="#eef2ff" stroke="#c7d2fe"/>
+                <text x="645" y="48" text-anchor="middle" font-weight="800" fill="#3730a3">Sel Darah Merah Berbentuk Sabit</text>
+                <path d="M510 155 Q560 72 620 96 Q572 128 565 178 Q530 174 510 155 Z" fill="#dc2626"/>
+                <text x="655" y="98" font-size="13" fill="#334155">• Kaku &amp; kurang fleksibel</text>
+                <text x="655" y="124" font-size="13" fill="#334155">• Berpotensi menyumbat</text>
+                <text x="655" y="150" font-size="13" fill="#334155">• Terkait anemia sel sabit</text>
+              </svg>
+              <div class="img-cap">Ruang Ilustrasi: Sel Darah Merah Normal vs Sel Darah Merah Berbentuk Sabit</div>
+            </div>
+            <ol>
+              <li>Apa perbedaan yang kalian temukan pada kedua bentuk sel darah merah tersebut?</li>
+              <li>Apakah perbedaan bentuk tersebut dapat memengaruhi fungsi sel darah merah dalam tubuh?</li>
+              <li>Menurut kalian, apa yang menyebabkan sel darah merah memiliki bentuk yang berbeda?</li>
+              <li>Apakah perubahan pada DNA dapat memengaruhi bentuk dan fungsi suatu sel?</li>
+              <li><strong>“Apakah perubahan pada materi genetik dapat menyebabkan perubahan bentuk dan fungsi sel darah merah?”</strong></li>
+            </ol>
+            <label class="q" for="pemText">Tuliskan jawaban pemantik (otomatis tersimpan):</label>
+            <textarea id="pemText" placeholder="Jawab 5 pertanyaan pemantik di atas..."></textarea>
+            <div class="controls">
+              <button class="btn" id="sendPem">Kirim ke Papan Kelas (Tab Pemantik)</button>
+              <button class="btn ghost" data-go="materi">Lanjut ke Materi</button>
+            </div>
+            <div class="fb" id="pemFb"></div>
+          </div>
+        </section>
+
+        <!-- MATERI 7 HALAMAN -->
+        <section id="materi" class="panel">
+          <div class="card">
+            <h2>MUTASI GEN — Materi Pembelajaran</h2>
+            <p class="lead">Mengenal perubahan informasi genetik dan pengaruhnya terhadap kehidupan</p>
+            <div class="progress-wrap"><div class="progress-bar" id="matProg"></div></div>
+            <div class="step-tabs" id="matTabs"></div>
+            <div id="matContent"></div>
+            <div class="controls">
+              <button class="btn ghost" id="matPrev">← Sebelumnya</button>
+              <button class="btn" id="matNext">Selanjutnya →</button>
+              <button class="btn violet" id="toggleTrivia">Tahukah Kamu?</button>
+            </div>
+            <div class="box amber" id="triviaBox" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- LAB DETEKSI MUTASI GEN -->
+        <section id="lab" class="panel">
+          <div class="card">
+            <h2>LAB DETEKSI MUTASI GEN</h2>
+            <p class="lead">Jadilah detektif DNA dan temukan perubahan pada urutan basa nitrogen!</p>
+            <div class="box sky">
+              <strong>Pengantar:</strong> Selamat datang di Lab Deteksi Mutasi Gen! Pernahkah kalian bertanya-tanya mengapa sel darah merah dapat memiliki bentuk yang berbeda? Salah satu penyebabnya berkaitan dengan perubahan materi genetik atau DNA. Pada laboratorium virtual ini, kalian akan berperan sebagai detektif DNA: mengamati, membandingkan, menentukan jenis mutasi, dan memperhatikan umpan balik.
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="labProg"></div></div>
+            <div class="step-tabs">
+              <button class="step-tab active" data-ls="0">Misi 1</button>
+              <button class="step-tab" data-ls="1">Misi 2</button>
+              <button class="step-tab" data-ls="2">Misi 3</button>
+              <button class="step-tab" data-ls="3">Misi Tantangan</button>
+              <button class="step-tab" data-ls="4">Kesimpulan</button>
+            </div>
+
+            <!-- Misi 1 -->
+            <div class="step-pane active" data-lp="0">
+              <h3>Misi 1 – Amati Urutan DNA</h3>
+              <p>DNA tersusun atas empat basa nitrogen: Adenin (A), Timin (T), Guanin (G), dan Sitosin (C).</p>
+              <div class="dna-row"><span style="font-weight:700;width:100%">DNA normal:</span><span id="m1Norm"></span></div>
+              <div class="dna-row"><span style="font-weight:700;width:100%">DNA mengalami perubahan (sorotan kuning = berbeda):</span><span id="m1Mut"></span></div>
+              <label class="q" for="m1Q1">Apakah terdapat perbedaan antara kedua urutan DNA tersebut?</label>
+              <input type="text" id="m1Q1" placeholder="Ya / Tidak, jelaskan..." />
+              <label class="q" for="m1Q2">Pada bagian manakah perubahan terjadi?</label>
+              <input type="text" id="m1Q2" placeholder="Contoh: kodon/bagian kedua (CCA → CTA)" />
+              <label class="q" for="m1Q3">Basa nitrogen apa yang mengalami perubahan?</label>
+              <input type="text" id="m1Q3" placeholder="Contoh: C menjadi T" />
+              <div class="controls">
+                <button class="btn teal" id="cekM1">Cek Misi 1</button>
+                <button class="btn" data-lnext="1">Lanjut →</button>
+              </div>
+              <div class="fb" id="m1Fb"></div>
+            </div>
+
+            <!-- Misi 2 -->
+            <div class="step-pane" data-lp="1">
+              <h3>Misi 2 – Deteksi Jenis Mutasi</h3>
+              <div class="box">
+                <strong>A. Substitusi</strong> — Normal: <code>ATG – CCA – TTT</code> | Mutasi: <code>ATG – CTA – TTT</code>
+                <label class="q">Apa yang terjadi pada urutan DNA tersebut?</label>
+                <label><input type="radio" name="m2a" value="A"/> A. Terjadi penambahan basa nitrogen.</label><br/>
+                <label><input type="radio" name="m2a" value="B"/> B. Terjadi penggantian basa nitrogen.</label><br/>
+                <label><input type="radio" name="m2a" value="C"/> C. Terjadi penghilangan basa nitrogen.</label>
+                <div class="fb" id="fb2a"></div>
+              </div>
+              <div class="box violet">
+                <strong>B. Insersi</strong> — Normal: <code>ATG – CCA – TTT</code> | Mutasi: <code>ATG – ACC – ATT – T</code>
+                <label class="q">Apa perubahan yang terjadi pada urutan DNA tersebut?</label>
+                <label><input type="radio" name="m2b" value="A"/> A. Terjadi penggantian basa nitrogen.</label><br/>
+                <label><input type="radio" name="m2b" value="B"/> B. Terjadi penambahan basa nitrogen.</label><br/>
+                <label><input type="radio" name="m2b" value="C"/> C. Terjadi penghilangan basa nitrogen.</label>
+                <div class="fb" id="fb2b"></div>
+              </div>
+              <div class="box sky">
+                <strong>C. Delesi</strong> — Normal: <code>ATG – CCA – TTT</code> | Mutasi: <code>ATG – CAT – TT</code>
+                <label class="q">Apa perubahan yang terjadi pada urutan DNA tersebut?</label>
+                <label><input type="radio" name="m2c" value="A"/> A. Terjadi penambahan basa nitrogen.</label><br/>
+                <label><input type="radio" name="m2c" value="B"/> B. Terjadi penggantian basa nitrogen.</label><br/>
+                <label><input type="radio" name="m2c" value="C"/> C. Terjadi penghilangan basa nitrogen.</label>
+                <div class="fb" id="fb2c"></div>
+              </div>
+              <div class="controls">
+                <button class="btn ghost" data-lprev="0">← Kembali</button>
+                <button class="btn teal" id="cekM2">Periksa Jawaban Misi 2</button>
+                <button class="btn" data-lnext="2">Lanjut →</button>
+              </div>
+            </div>
+
+            <!-- Misi 3 -->
+            <div class="step-pane" data-lp="2">
+              <h3>Misi 3 – Temukan Hubungannya!</h3>
+              <p>Urutan basa DNA diterjemahkan melalui ekspresi gen untuk membentuk protein. Dampaknya bergantung pada jenis dan lokasi mutasi.</p>
+              <label class="q" for="m3Q1">Mengapa perubahan pada urutan basa DNA dapat memengaruhi protein yang dihasilkan?</label>
+              <textarea id="m3Q1"></textarea>
+              <label class="q" for="m3Q2">Apakah setiap mutasi gen selalu menyebabkan perubahan sifat organisme? Jelaskan secara singkat.</label>
+              <textarea id="m3Q2"></textarea>
+              <div class="controls">
+                <button class="btn ghost" data-lprev="1">← Kembali</button>
+                <button class="btn teal" id="cekM3">Selesaikan Misi 3</button>
+                <button class="btn" data-lnext="3">Lanjut →</button>
+              </div>
+              <div class="fb" id="m3Fb"></div>
+            </div>
+
+            <!-- Misi Tantangan -->
+            <div class="step-pane" data-lp="3">
+              <h3>Misi Tantangan – Kasus Sel Darah Merah</h3>
+              <div class="img-space">
+                <svg viewBox="0 0 800 130" role="img" aria-label="Perbandingan sel darah merah normal dan sabit">
+                  <rect width="800" height="130" rx="10" fill="#fff"/>
+                  <ellipse cx="170" cy="65" rx="68" ry="34" fill="#ef4444"/><ellipse cx="170" cy="65" rx="34" ry="15" fill="#fca5a5"/>
+                  <text x="170" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b4b">Normal (Bikonkaf)</text>
+                  <path d="M510 92 Q565 25 630 50 Q578 78 570 112 Q532 108 510 92 Z" fill="#dc2626"/>
+                  <text x="580" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b4b">Sabit (Anemia Sel Sabit)</text>
+                </svg>
+              </div>
+              <p>Anemia sel sabit berkaitan dengan mutasi substitusi pada gen HBB yang mengubah satu asam amino pada hemoglobin.</p>
+              <label class="q" for="mtQ1">Berdasarkan kegiatan sebelumnya, termasuk jenis mutasi apakah perubahan yang berkaitan dengan anemia sel sabit?</label>
+              <textarea id="mtQ1"></textarea>
+              <label class="q" for="mtQ2">Mengapa perubahan pada gen dapat memengaruhi bentuk sel darah merah?</label>
+              <textarea id="mtQ2"></textarea>
+              <label class="q" for="mtQ3">Apa hubungan antara DNA, protein hemoglobin, dan bentuk sel darah merah?</label>
+              <textarea id="mtQ3"></textarea>
+              <div class="box teal"><strong>Kesimpulan kasus:</strong> Anemia sel sabit berkaitan dengan mutasi substitusi pada gen HBB. Perubahan informasi genetik tersebut menyebabkan perubahan pada protein hemoglobin sehingga memengaruhi karakteristik sel darah merah.</div>
+              <div class="controls">
+                <button class="btn ghost" data-lprev="2">← Kembali</button>
+                <button class="btn teal" id="cekMt">Selesaikan Tantangan</button>
+                <button class="btn" data-lnext="4">Ke Kesimpulan →</button>
+              </div>
+              <div class="fb" id="mtFb"></div>
+            </div>
+
+            <!-- Kesimpulan Lab -->
+            <div class="step-pane" data-lp="4">
+              <h3>8. Kesimpulan Pembelajaran Lab</h3>
+              <label class="q" for="lkSum1">Mutasi gen adalah ....</label>
+              <input type="text" id="lkSum1" />
+              <label class="q" for="lkSum2">Tiga jenis mutasi gen yang telah dipelajari adalah ....</label>
+              <input type="text" id="lkSum2" />
+              <label class="q" for="lkSum3">Substitusi merupakan ....</label>
+              <input type="text" id="lkSum3" />
+              <label class="q" for="lkSum4">Insersi merupakan ....</label>
+              <input type="text" id="lkSum4" />
+              <label class="q" for="lkSum5">Delesi merupakan ....</label>
+              <input type="text" id="lkSum5" />
+              <label class="q" for="lkSum6">Perubahan urutan basa DNA dapat memengaruhi protein karena ....</label>
+              <textarea id="lkSum6"></textarea>
+              <div class="box violet"><strong>Pesan Penutup:</strong> Selamat, Detektif DNA! Kalian telah berhasil menyelesaikan penyelidikan di Lab Deteksi Mutasi Gen. Teruslah berpikir kritis dan jangan berhenti mencari tahu hal-hal baru tentang genetika!</div>
+              <div class="controls">
+                <button class="btn ghost" data-lprev="3">← Kembali</button>
+                <button class="btn violet" id="finishLabBtn">Selesaikan Laboratorium &amp; Buka E-LKPD</button>
+              </div>
+              <div class="fb" id="labEndFb"></div>
+            </div>
+
+            <div class="box note">Catatan ilmiah: Urutan DNA pada Misi 1 dan Misi 2 merupakan contoh sederhana untuk latihan mengenali perubahan basa, bukan urutan asli gen HBB. Contoh tersebut bukan penyebab anemia sel sabit.</div>
+          </div>
+        </section>
+
+        <!-- E-LKPD PENYELIDIKAN -->
+        <section id="lkpd" class="panel">
+          <div class="card">
+            <h2>E-LKPD: PENYELIDIKAN MUTASI GEN: MENJADI DETEKTIF DNA</h2>
+            <div class="progress-wrap"><div class="progress-bar" id="lkProg"></div></div>
+            <div class="step-tabs">
+              <button class="step-tab active" data-ks="0">Pembuka</button>
+              <button class="step-tab" data-ks="1">Kegiatan 1</button>
+              <button class="step-tab" data-ks="2">Kegiatan 2</button>
+              <button class="step-tab" data-ks="3">Kegiatan 3</button>
+              <button class="step-tab" data-ks="4">Kegiatan 4 &amp; Penilaian</button>
+            </div>
+
+            <div class="step-pane active" data-kp="0">
+              <div class="box"><strong>A. Tujuan Kegiatan:</strong> Mengidentifikasi perubahan basa DNA, membedakan jenis mutasi, menganalisis hubungan DNA–protein, dan menghubungkan mutasi dengan karakteristik sel (anemia sel sabit).</div>
+              <div class="box sky"><strong>B. Petunjuk:</strong> Kerjakan setelah Lab Deteksi Mutasi, diskusikan bersama kelompok, gunakan kalimat sendiri, lalu simpan atau kirim ke Papan Kelas.</div>
+              <div class="controls"><button class="btn" data-knext="1">Mulai Kegiatan 1 →</button></div>
+            </div>
+
+            <div class="step-pane" data-kp="1">
+              <h3>C. Kegiatan 1 – Mengamati dan Mengidentifikasi Perubahan DNA</h3>
+              <table class="lk-table">
+                <thead><tr><th>No.</th><th>Jenis Mutasi</th><th>Perubahan yang Terjadi</th><th>Ciri Perubahan</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Substitusi</td><td><input type="text" class="lk-save" id="t1p" data-lbl="Tabel Substitusi (Perubahan)"/></td><td><input type="text" class="lk-save" id="t1c" data-lbl="Tabel Substitusi (Ciri)"/></td></tr>
+                  <tr><td>2</td><td>Insersi</td><td><input type="text" class="lk-save" id="t2p" data-lbl="Tabel Insersi (Perubahan)"/></td><td><input type="text" class="lk-save" id="t2c" data-lbl="Tabel Insersi (Ciri)"/></td></tr>
+                  <tr><td>3</td><td>Delesi</td><td><input type="text" class="lk-save" id="t3p" data-lbl="Tabel Delesi (Perubahan)"/></td><td><input type="text" class="lk-save" id="t3c" data-lbl="Tabel Delesi (Ciri)"/></td></tr>
+                </tbody>
+              </table>
+              <label class="q" for="k1a">Apa perbedaan utama antara substitusi, insersi, dan delesi?</label>
+              <textarea class="lk-save" id="k1a" data-lbl="Kegiatan 1a"></textarea>
+              <label class="q" for="k1b">Jenis mutasi manakah yang menyebabkan adanya penambahan basa nitrogen?</label>
+              <input type="text" class="lk-save" id="k1b" data-lbl="Kegiatan 1b"/>
+              <label class="q" for="k1c">Jenis mutasi manakah yang menyebabkan hilangnya basa nitrogen?</label>
+              <input type="text" class="lk-save" id="k1c" data-lbl="Kegiatan 1c"/>
+              <div class="controls"><button class="btn ghost" data-kprev="0">← Kembali</button><button class="btn" data-knext="2">Lanjut →</button></div>
+            </div>
+
+            <div class="step-pane" data-kp="2">
+              <h3>D. Kegiatan 2 – Menganalisis Dampak Mutasi</h3>
+              <div class="box"><strong>Alur:</strong> DNA → RNA → Protein → Karakteristik</div>
+              <label class="q" for="k2a">Berdasarkan ilustrasi tersebut, bagaimana hubungan antara DNA dan protein?</label>
+              <textarea class="lk-save" id="k2a" data-lbl="Kegiatan 2a"></textarea>
+              <label class="q" for="k2b">Mengapa perubahan pada urutan basa DNA berpotensi memengaruhi protein yang dihasilkan?</label>
+              <textarea class="lk-save" id="k2b" data-lbl="Kegiatan 2b"></textarea>
+              <label class="q" for="k2c">Apakah setiap perubahan pada DNA pasti menyebabkan perubahan karakteristik organisme? Jelaskan alasanmu.</label>
+              <textarea class="lk-save" id="k2c" data-lbl="Kegiatan 2c"></textarea>
+              <div class="controls"><button class="btn ghost" data-kprev="1">← Kembali</button><button class="btn" data-knext="3">Lanjut →</button></div>
+            </div>
+
+            <div class="step-pane" data-kp="3">
+              <h3>E. Kegiatan 3 – Menganalisis Kasus Anemia Sel Sabit</h3>
+              <div class="img-space">
+                <svg viewBox="0 0 760 110" role="img" aria-label="Ilustrasi sel darah merah normal dan sabit E-LKPD">
+                  <rect width="760" height="110" rx="10" fill="#fff"/>
+                  <ellipse cx="180" cy="55" rx="52" ry="26" fill="#ef4444"/><text x="180" y="98" text-anchor="middle" font-size="12" font-weight="700">Normal</text>
+                  <path d="M520 75 Q565 20 620 42 Q575 65 568 92 Q538 88 520 75 Z" fill="#dc2626"/><text x="570" y="98" text-anchor="middle" font-size="12" font-weight="700">Sabit</text>
+                </svg>
+              </div>
+              <label class="q" for="k3a">Apa perbedaan bentuk antara sel darah merah normal dan sel darah merah pada anemia sel sabit?</label>
+              <textarea class="lk-save" id="k3a" data-lbl="Kegiatan 3a"></textarea>
+              <label class="q" for="k3b">Berdasarkan informasi yang telah kalian pelajari, jenis mutasi apa yang berkaitan dengan anemia sel sabit?</label>
+              <textarea class="lk-save" id="k3b" data-lbl="Kegiatan 3b"></textarea>
+              <label class="q" for="k3c">Bagaimana perubahan pada gen HBB dapat memengaruhi protein hemoglobin?</label>
+              <textarea class="lk-save" id="k3c" data-lbl="Kegiatan 3c"></textarea>
+              <label class="q" for="k3d">Menurut kelompok kalian, mengapa perubahan pada tingkat gen dapat berdampak pada karakteristik sel?</label>
+              <textarea class="lk-save" id="k3d" data-lbl="Kegiatan 3d"></textarea>
+              <div class="controls"><button class="btn ghost" data-kprev="2">← Kembali</button><button class="btn" data-knext="4">Lanjut →</button></div>
+            </div>
+
+            <div class="step-pane" data-kp="4">
+              <h3>F. Kegiatan 4 – Menyusun Kesimpulan</h3>
+              <label class="q" for="k4a">Apa yang dimaksud dengan mutasi gen?</label>
+              <textarea class="lk-save" id="k4a" data-lbl="Kegiatan 4a"></textarea>
+              <label class="q" for="k4b">Sebutkan dan jelaskan tiga jenis mutasi gen yang telah kalian pelajari.</label>
+              <textarea class="lk-save" id="k4b" data-lbl="Kegiatan 4b"></textarea>
+              <label class="q" for="k4c">Bagaimana perubahan urutan basa DNA dapat memengaruhi pembentukan protein?</label>
+              <textarea class="lk-save" id="k4c" data-lbl="Kegiatan 4c"></textarea>
+              <label class="q" for="k4d">Apa hubungan antara mutasi gen dengan perubahan karakteristik organisme?</label>
+              <textarea class="lk-save" id="k4d" data-lbl="Kegiatan 4d"></textarea>
+              <label class="q" for="k4sum">Kesimpulan Kelompok: Berdasarkan seluruh kegiatan yang telah dilakukan, kami menyimpulkan bahwa ....</label>
+              <textarea class="lk-save" id="k4sum" data-lbl="Kesimpulan Kelompok"></textarea>
+
+              <h3>G. Presentasi Hasil Penyelidikan</h3>
+              <textarea class="lk-save" id="kPres" data-lbl="Catatan Presentasi" placeholder="Poin presentasi & tanggapan kelompok lain..."></textarea>
+
+              <h3>H. Penilaian Diri</h3>
+              <div id="selfAssessBox"></div>
+
+              <div class="controls no-print">
+                <button class="btn ghost" data-kprev="3">← Kembali</button>
+                <button class="btn teal" id="saveLkpdBtn">Simpan Jawaban</button>
+                <button class="btn" id="sendLkpdBoard">Kirim ke Papan Kelas (Tab E-LKPD)</button>
+                <button class="btn violet" onclick="window.print()">Cetak / Unduh Hasil E-LKPD</button>
+              </div>
+              <div class="fb" id="lkFb"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ASESMEN: 10 PG (1/HALAMAN) + 3 URAIAN TERPISAH -->
+        <section id="asesmen" class="panel">
+          <div class="card">
+            <h2>ASESMEN PEMBELAJARAN — UJI PEMAHAMAN</h2>
+            <p class="lead">10 soal pilihan ganda (1 soal per halaman, bobot 10 poin/soal, maks 100) + 3 soal uraian (diperiksa terpisah oleh guru).</p>
+            <div class="progress-wrap"><div class="progress-bar" id="qzProg"></div></div>
+            <div id="qzStage"></div>
+            <div class="controls">
+              <button class="btn ghost" id="qzPrev">← Sebelumnya</button>
+              <button class="btn" id="qzNext">Selanjutnya →</button>
+              <button class="btn violet" id="qzSubmit">Kumpulkan Jawaban</button>
+            </div>
+
+            <h3>C. Soal Uraian (Diperiksa Guru — Tidak Dinilai Otomatis)</h3>
+            <label class="q" for="ur1">1. Jelaskan perbedaan antara mutasi substitusi, insersi, dan delesi!</label>
+            <textarea id="ur1"></textarea>
+            <label class="q" for="ur2">2. Mengapa perubahan pada urutan basa DNA dapat memengaruhi protein yang dihasilkan? Jelaskan hubungan DNA, RNA, dan protein!</label>
+            <textarea id="ur2"></textarea>
+            <label class="q" for="ur3">3. Anemia sel sabit berkaitan dengan mutasi pada gen HBB. Jelaskan bagaimana perubahan pada gen tersebut dapat memengaruhi hemoglobin hingga menyebabkan perubahan bentuk sel darah merah!</label>
+            <textarea id="ur3"></textarea>
+            <div class="controls no-print">
+              <button class="btn teal" id="sendAsBoard">Kirim Hasil ke Papan Kelas</button>
+              <button class="btn ghost" onclick="window.print()">Cetak / Unduh Hasil Asesmen</button>
+            </div>
+            <div class="fb" id="qzFb"></div>
+            <div id="qzReview"></div>
+          </div>
+        </section>
+
+        <!-- GAME REFLEKSI: MISI TERAKHIR: DETEKTIF DNA -->
+        <section id="refleksi" class="panel">
+          <div class="card">
+            <h2>MISI TERAKHIR: DETEKTIF DNA</h2>
+            <div class="progress-wrap"><div class="progress-bar" id="rfProg"></div></div>
+            <div class="step-tabs">
+              <button class="step-tab active" data-rs="0">Pembuka</button>
+              <button class="step-tab" data-rs="1">Misi 1</button>
+              <button class="step-tab" data-rs="2">Misi 2</button>
+              <button class="step-tab" data-rs="3">Misi 3</button>
+              <button class="step-tab" data-rs="4">Selesai</button>
+            </div>
+
+            <div class="step-pane active" data-rp="0">
+              <div class="box violet">Sudah sejauh mana kamu memahami mutasi gen? Selesaikan 3 misi refleksi terakhir tanpa nilai atau skor.</div>
+              <button class="btn violet" data-rnext="1">MULAI MISI</button>
+            </div>
+
+            <div class="step-pane" data-rp="1">
+              <h3>MISI 1 – SCAN PEMAHAMANMU!</h3>
+              <div class="grid-3">
+                <div class="mood-card g" data-mood="green"><strong>🟢 SUDAH PAHAM</strong><br/>Saya sudah memahami materi mutasi gen dan dapat menjelaskan jenis-jenisnya.</div>
+                <div class="mood-card y" data-mood="yellow"><strong>🟡 MULAI PAHAM</strong><br/>Saya sudah memahami sebagian materi, tetapi masih ada beberapa hal yang perlu dipelajari kembali.</div>
+                <div class="mood-card r" data-mood="red"><strong>🔴 MASIH BINGUNG</strong><br/>Saya masih mengalami kesulitan memahami materi mutasi gen.</div>
+              </div>
+              <div class="fb" id="moodMsg"></div>
+              <div class="controls"><button class="btn ghost" data-rprev="0">← Kembali</button><button class="btn" data-rnext="2">Lanjut →</button></div>
+            </div>
+
+            <div class="step-pane" data-rp="2">
+              <h3>MISI 2 – TEMUKAN PENEMUAN TERBAIKMU!</h3>
+              <label class="q" for="rf2a">Hal baru apa yang paling menarik kamu temukan selama melakukan penyelidikan mutasi gen?</label>
+              <textarea id="rf2a"></textarea>
+              <label class="q" for="rf2b">Dari tiga jenis mutasi (substitusi, insersi, dan delesi), jenis manakah yang paling mudah kamu pahami? Mengapa?</label>
+              <textarea id="rf2b"></textarea>
+              <label class="q" for="rf2c">Bagian pembelajaran manakah yang menurutmu paling menantang?</label>
+              <textarea id="rf2c"></textarea>
+              <div class="controls"><button class="btn ghost" data-rprev="1">← Kembali</button><button class="btn" data-rnext="3">Lanjut →</button></div>
+            </div>
+
+            <div class="step-pane" data-rp="3">
+              <h3>MISI 3 – PESAN UNTUK DIRIKU!</h3>
+              <label class="q" for="rf3a">Hari ini saya belajar bahwa ....</label>
+              <input type="text" id="rf3a" />
+              <label class="q" for="rf3b">Hal yang masih membuat saya penasaran adalah ....</label>
+              <input type="text" id="rf3b" />
+              <label class="q" for="rf3c">Setelah pembelajaran ini, saya ingin lebih memahami tentang ....</label>
+              <input type="text" id="rf3c" />
+              <div class="controls no-print">
+                <button class="btn ghost" data-rprev="2">← Kembali</button>
+                <button class="btn teal" id="saveRefBtn">Simpan Refleksi</button>
+                <button class="btn violet" data-rnext="4">Selesaikan Misi →</button>
+              </div>
+              <div class="fb" id="rfFb"></div>
+            </div>
+
+            <div class="step-pane" data-rp="4">
+              <div class="box teal"><strong>SELAMAT, DETEKTIF DNA!</strong> Kamu telah menyelesaikan seluruh misi pembelajaran mutasi gen.</div>
+              <div id="rfSummary"></div>
+              <div class="controls no-print">
+                <button class="btn teal" id="sendRfBoard">Kirim Refleksi ke Papan Kelas</button>
+                <button class="btn ghost" onclick="window.print()">Cetak / Unduh Hasil Refleksi</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAPAN KELAS TERPISAH -->
+        <section id="papan" class="panel">
+          <div class="card">
+            <h2>Papan Kelas (Terpisah per Kategori)</h2>
+            <div class="step-tabs">
+              <button class="step-tab active" data-bt="bt-pem">Pemantik</button>
+              <button class="step-tab" data-bt="bt-lk">E-LKPD</button>
+              <button class="step-tab" data-bt="bt-as">Asesmen &amp; Refleksi</button>
+            </div>
+            <div id="bt-pem" class="step-pane active"></div>
+            <div id="bt-lk" class="step-pane"></div>
+            <div id="bt-as" class="step-pane"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "mutasigen_revisii_v1";
+    const def = {
+      profil: { nama: "", kelas: "", kel: "", tgl: "" },
+      pem: "",
+      lab: { m1Q1: "", m1Q2: "", m1Q3: "", m2a: "", m2b: "", m2c: "", m3Q1: "", m3Q2: "", mtQ1: "", mtQ2: "", mtQ3: "", lkSum1: "", lkSum2: "", lkSum3: "", lkSum4: "", lkSum5: "", lkSum6: "", done: false },
+      lk: {},
+      self: [false, false, false, false, false],
+      sampah: [],
+      qzAns: {},
+      qzSubmitted: false,
+      uraian: { ur1: "", ur2: "", ur3: "" },
+      rf: { mood: "", rf2a: "", rf2b: "", rf2c: "", rf3a: "", rf3b: "", rf3c: "" },
+      board: { pem: [], lk: [], as: [] }
+    };
+    let st = (() => {
+      try {
+        const r = JSON.parse(localStorage.getItem(KEY) || "{}");
+        return { ...def, ...r, profil: { ...def.profil, ...(r.profil || {}) }, lab: { ...def.lab, ...(r.lab || {}) }, uraian: { ...def.uraian, ...(r.uraian || {}) }, rf: { ...def.rf, ...(r.rf || {}) }, board: { ...def.board, ...(r.board || {}) } };
+      } catch (_) { return structuredClone(def); }
+    })();
+
+    const save = () => { localStorage.setItem(KEY, JSON.stringify(st)); renderSide(); renderBoards(); updateProgs(); };
+    const who = () => [st.profil.kelas, st.profil.kel, st.profil.nama].filter(Boolean).join(" • ") || "Peserta";
+    const now = () => new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+    // Sidebar & Navigasi
+    const shell = document.getElementById("shell");
+    document.getElementById("closeRail").onclick = () => shell.classList.add("collapsed");
+    document.getElementById("toggleRail").onclick = () => shell.classList.toggle("collapsed");
+    document.querySelectorAll(".rail-tab").forEach((t) => {
+      t.onclick = () => {
+        document.querySelectorAll(".rail-tab").forEach((x) => x.classList.remove("active"));
+        document.querySelectorAll(".rail-pane").forEach((p) => p.classList.remove("active"));
+        t.classList.add("active"); document.getElementById(`rp-${t.dataset.rp}`).classList.add("active");
+      };
+    });
+    const secTitles = {
+      beranda: "Beranda & CP/TP", pemantik: "Pertanyaan Pemantik", materi: "Materi (7 Halaman)",
+      lab: "Lab Deteksi Mutasi Gen", lkpd: "E-LKPD Penyelidikan", asesmen: "Asesmen", refleksi: "Misi Terakhir: Detektif DNA", papan: "Papan Kelas"
+    };
+    function go(id) {
+      if (!document.getElementById(id)) return;
+      document.querySelectorAll("section.panel").forEach((p) => p.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.go === id));
+      document.getElementById("topSec").textContent = secTitles[id] || id;
+      if (window.innerWidth <= 860) shell.classList.add("collapsed");
+    }
+    document.querySelectorAll("[data-go]").forEach((el) => { el.onclick = () => go(el.dataset.go); });
+
+    // Profil
+    ["pNama", "pKelas", "pKel", "pTgl"].forEach((id) => {
+      const el = document.getElementById(id);
+      const k = id.slice(1).toLowerCase();
+      el.value = st.profil[k] || "";
+      el.oninput = () => { st.profil[k] = el.value; save(); };
+    });
+    document.getElementById("resetLocal").onclick = () => { localStorage.removeItem(KEY); st = structuredClone(def); location.reload(); };
+
+    // Pemantik
+    const pemText = document.getElementById("pemText");
+    pemText.value = st.pem;
+    pemText.oninput = () => { st.pem = pemText.value; save(); };
+    document.getElementById("sendPem").onclick = () => {
+      const fb = document.getElementById("pemFb");
+      if (!st.pem.trim()) { fb.className = "fb err"; fb.textContent = "Isi jawaban pemantik dulu."; return; }
+      st.board.pem.unshift({ who: who(), txt: st.pem.trim(), t: now() });
+      save(); fb.className = "fb ok"; fb.textContent = "Terkirim ke tab Pemantik di Papan Kelas.";
+    };
+
+    // Materi 7 Halaman
+    const matPages = [
+      { t: "1. Mengenal Mutasi Gen", body: `<p><strong>Mutasi gen</strong> adalah perubahan pada urutan basa nitrogen dalam DNA suatu gen. DNA tersusun atas nukleotida dengan pasangan basa <strong>A–T</strong> dan <strong>G–C</strong>.</p><div class="dna-row"><span class="b b-A">A</span>↔<span class="b b-T">T</span> &nbsp; <span class="b b-G">G</span>↔<span class="b b-C">C</span></div>`, trivia: "Perubahan satu basa nitrogen saja dapat mengubah informasi genetik, tetapi tidak selalu merugikan." },
+      { t: "2. Jenis-Jenis Mutasi Gen", body: `<p><strong>Substitusi</strong> (ATG–CCA–TTT → ATG–CTA–TTT), <strong>Insersi</strong> (penambahan basa), <strong>Delesi</strong> (penghilangan basa).</p><div class="dna-row"><span class="codon"><span class="b b-A">A</span><span class="b b-T">T</span><span class="b b-G">G</span></span> → <span class="codon"><span class="b b-C">C</span><span class="b b-T">T</span><span class="b b-A">A</span></span></div><div class="box note">Contoh ini ilustrasi sederhana, bukan urutan asli gen HBB.</div>`, trivia: "Insersi atau delesi yang bukan kelipatan 3 dapat menggeser kerangka baca (frameshift)." },
+      { t: "3. Hubungan DNA & Protein", body: `<div class="box"><strong>DNA → Transkripsi → mRNA → Translasi → Protein</strong></div><p>Dampak perubahan: <em>silent mutation</em> (diam), <em>missense mutation</em> (salah makna), <em>nonsense mutation</em> (kodon stop), dan <em>frameshift</em>.</p>`, trivia: "Protein berperan sebagai enzim, hormon, struktur sel, dan pengangkut zat." },
+      { t: "4. Faktor Penyebab Mutasi", body: `<p>Mutasi <strong>spontan</strong> terjadi alami saat replikasi; mutasi akibat <strong>mutagen</strong> dipicu faktor fisik (UV, radiasi), kimia, atau biologi (virus).</p>`, trivia: "Tidak semua mutasi disebabkan oleh paparan mutagen." },
+      { t: "5. Dampak Mutasi Gen", body: `<p>Dapat <strong>menguntungkan</strong>, <strong>merugikan</strong>, atau <strong>tidak menimbulkan dampak yang terlihat</strong>.</p>`, trivia: "Mutasi adalah salah satu sumber variasi genetik dalam evolusi." },
+      { t: "6. Studi Kasus: Anemia Sel Sabit", body: `<div class="box violet">Perubahan basa DNA pada gen HBB ↓ Perubahan informasi genetik ↓ Perubahan asam amino beta-globin (glutamat → valin) ↓ Hemoglobin S (HbS) ↓ Sel darah merah berbentuk sabit</div>`, trivia: "Pada kondisi kadar oksigen rendah, HbS dapat membentuk struktur memanjang." },
+      { t: "7. Rangkuman & Cek Pemahaman", body: `<p>Ringkasan: mutasi gen mengubah urutan basa DNA, berpotensi memengaruhi protein melalui transkripsi-translasi, dan dampaknya bergantung lokasi/jenis.</p><ol><li>Apa perbedaan substitusi, insersi, dan delesi?</li><li>Mengapa perubahan DNA dapat memengaruhi protein?</li><li>Bagaimana mutasi gen HBB berkaitan dengan bentuk sel darah merah?</li></ol>`, trivia: "Siap menguji diri di Lab Deteksi Mutasi Gen!" }
+    ];
+    let mIdx = 0;
+    function renderMat() {
+      document.getElementById("matTabs").innerHTML = matPages.map((p, i) => `<button class="step-tab ${i===mIdx?"active":""}" data-mi="${i}">${i+1}</button>`).join("");
+      document.querySelectorAll("[data-mi]").forEach((b) => { b.onclick = () => { mIdx = Number(b.dataset.mi); renderMat(); }; });
+      document.getElementById("matContent").innerHTML = `<h3>${matPages[mIdx].t}</h3>${matPages[mIdx].body}`;
+      document.getElementById("triviaBox").textContent = "Tahukah Kamu? " + matPages[mIdx].trivia;
+      document.getElementById("matProg").style.width = `${Math.round(((mIdx + 1) / matPages.length) * 100)}%`;
+    }
+    document.getElementById("matPrev").onclick = () => { mIdx = Math.max(0, mIdx - 1); renderMat(); };
+    document.getElementById("matNext").onclick = () => { mIdx = Math.min(matPages.length - 1, mIdx + 1); renderMat(); };
+    document.getElementById("toggleTrivia").onclick = () => {
+      const el = document.getElementById("triviaBox");
+      el.style.display = el.style.display === "none" ? "block" : "none";
+    };
+    renderMat();
+
+    // Lab Deteksi Mutasi Gen
+    const renderCodons = (targetId, codons, mutMap = {}) => {
+      document.getElementById(targetId).innerHTML = codons.map((c, ci) =>
+        `<span class="codon">${c.split("").map((ch, bi) => `<span class="b b-${ch} ${mutMap[`${ci}-${bi}`] ? "mut" : ""}">${ch}</span>`).join("")}</span>`
+      ).join("");
+    };
+    renderCodons("m1Norm", ["ATG", "CCA", "TTT", "GGA"]);
+    renderCodons("m1Mut", ["ATG", "CTA", "TTT", "GGA"], { "1-1": true });
+
+    let lStep = 0;
+    function setLabStep(i) {
+      lStep = i;
+      document.querySelectorAll("[data-ls]").forEach((t) => t.classList.toggle("active", Number(t.dataset.ls) === i));
+      document.querySelectorAll("[data-lp]").forEach((p) => p.classList.toggle("active", Number(p.dataset.lp) === i));
+      document.getElementById("labProg").style.width = `${Math.round(((i + 1) / 5) * 100)}%`;
+    }
+    document.querySelectorAll("[data-ls]").forEach((t) => { t.onclick = () => setLabStep(Number(t.dataset.ls)); });
+    document.querySelectorAll("[data-lnext]").forEach((b) => { b.onclick = () => setLabStep(Number(b.dataset.lnext)); });
+    document.querySelectorAll("[data-lprev]").forEach((b) => { b.onclick = () => setLabStep(Number(b.dataset.lprev)); });
+
+    ["m1Q1","m1Q2","m1Q3","m3Q1","m3Q2","mtQ1","mtQ2","mtQ3","lkSum1","lkSum2","lkSum3","lkSum4","lkSum5","lkSum6"].forEach((id) => {
+      const el = document.getElementById(id); el.value = st.lab[id] || ""; el.oninput = () => { st.lab[id] = el.value; save(); };
+    });
+    document.getElementById("cekM1").onclick = () => {
+      const fb = document.getElementById("m1Fb");
+      const ok = st.lab.m1Q1.trim() && st.lab.m1Q2.trim() && st.lab.m1Q3.trim();
+      fb.className = ok ? "fb ok" : "fb err";
+      fb.textContent = ok ? "Bagus! Kamu berhasil menemukan adanya perubahan pada salah satu basa DNA." : "Coba perhatikan kembali kedua urutan DNA dan bandingkan setiap bagiannya!";
+    };
+    document.getElementById("cekM2").onclick = () => {
+      const pick = (name, key, right, fbId, msgOk, msgErr) => {
+        const el = document.querySelector(`input[name="${name}"]:checked`);
+        const fb = document.getElementById(fbId);
+        if (!el) { fb.className = "fb err"; fb.textContent = "Pilih salah satu jawaban dulu."; return; }
+        st.lab[key] = el.value; save();
+        fb.className = el.value === right ? "fb ok" : "fb err";
+        fb.textContent = el.value === right ? msgOk : msgErr;
+      };
+      pick("m2a", "m2a", "B", "fb2a", "Benar! Substitusi terjadi ketika suatu basa nitrogen digantikan oleh basa lainnya.", "Belum tepat. Coba periksa kembali penggantian basa pada Misi 2A.");
+      pick("m2b", "m2b", "B", "fb2b", "Tepat! Insersi merupakan penambahan satu atau lebih basa nitrogen.", "Belum tepat. Coba cek penambahan basa pada Misi 2B.");
+      pick("m2c", "m2c", "C", "fb2c", "Hebat! Delesi terjadi ketika satu atau lebih basa nitrogen hilang.", "Belum tepat. Coba cek penghilangan basa pada Misi 2C.");
+    };
+    document.getElementById("cekM3").onclick = () => {
+      const fb = document.getElementById("m3Fb"); fb.className = "fb ok";
+      fb.textContent = "Bagus! Kamu telah menemukan bahwa perubahan pada DNA dapat memengaruhi informasi pembentukan protein, tetapi dampaknya bergantung pada jenis dan lokasi mutasi.";
+    };
+    document.getElementById("cekMt").onclick = () => {
+      const fb = document.getElementById("mtFb"); fb.className = "fb ok";
+      fb.textContent = "Tantangan tercatat! Lanjutkan ke Kesimpulan Pembelajaran Lab.";
+    };
+    document.getElementById("finishLabBtn").onclick = () => {
+      st.lab.done = true; save();
+      const fb = document.getElementById("labEndFb"); fb.className = "fb ok";
+      fb.textContent = "Laboratorium selesai! Sekarang lanjutkan ke E-LKPD.";
+      go("lkpd");
+    };
+
+    // E-LKPD + Arsip & Sampah
+    const lkEls = Array.from(document.querySelectorAll(".lk-save"));
+    lkEls.forEach((el) => { el.value = st.lk[el.id] || ""; el.oninput = () => { st.lk[el.id] = el.value; save(); }; });
+
+    const selfItems = [
+      "Saya dapat mengidentifikasi perubahan urutan basa DNA.",
+      "Saya dapat membedakan substitusi, insersi, dan delesi.",
+      "Saya dapat menjelaskan hubungan antara DNA dan protein.",
+      "Saya dapat menghubungkan mutasi gen dengan perubahan karakteristik sel.",
+      "Saya dapat bekerja sama dan menyampaikan hasil diskusi."
+    ];
+    document.getElementById("selfAssessBox").innerHTML = selfItems.map((txt, i) =>
+      `<label style="display:block;margin:4px 0"><input type="checkbox" class="sf-cb" data-si="${i}" ${st.self[i] ? "checked" : ""}/> ${txt}</label>`
+    ).join("");
+    document.querySelectorAll(".sf-cb").forEach((cb) => {
+      cb.onchange = () => { st.self[Number(cb.dataset.si)] = cb.checked; save(); };
+    });
+
+    function setLkStep(i) {
+      document.querySelectorAll("[data-ks]").forEach((t) => t.classList.toggle("active", Number(t.dataset.ks) === i));
+      document.querySelectorAll("[data-kp]").forEach((p) => p.classList.toggle("active", Number(p.dataset.kp) === i));
+      document.getElementById("lkProg").style.width = `${Math.round(((i + 1) / 5) * 100)}%`;
+    }
+    document.querySelectorAll("[data-ks]").forEach((t) => { t.onclick = () => setLkStep(Number(t.dataset.ks)); });
+    document.querySelectorAll("[data-knext]").forEach((b) => { b.onclick = () => setLkStep(Number(b.dataset.knext)); });
+    document.querySelectorAll("[data-kprev]").forEach((b) => { b.onclick = () => setLkStep(Number(b.dataset.kprev)); });
+
+    document.getElementById("saveLkpdBtn").onclick = () => {
+      save(); const fb = document.getElementById("lkFb"); fb.className = "fb ok"; fb.textContent = "Jawaban E-LKPD tersimpan di arsip lokal.";
+    };
+    document.getElementById("sendLkpdBoard").onclick = () => {
+      const sum = (st.lk.k4sum || st.lk.k1a || "").trim() || "Draf E-LKPD dikirim";
+      st.board.lk.unshift({ who: who(), txt: sum, t: now() });
+      save(); const fb = document.getElementById("lkFb"); fb.className = "fb ok"; fb.textContent = "Terkirim ke tab E-LKPD di Papan Kelas.";
+    };
+
+    function renderSide() {
+      document.getElementById("sideName").textContent = st.profil.nama || "Belum isi identitas";
+      document.getElementById("sideMeta").textContent = [st.profil.kelas, st.profil.kel].filter(Boolean).join(" • ") || "Kelas • Kelompok";
+      const aktif = lkEls.filter((el) => (st.lk[el.id] || "").trim());
+      document.getElementById("nArsip").textContent = aktif.length;
+      document.getElementById("nSampah").textContent = st.sampah.length;
+      document.getElementById("arsipBox").innerHTML = aktif.length
+        ? aktif.map((el) => `<div class="archive-card"><strong>${el.dataset.lbl}</strong><div>${st.lk[el.id]}</div><div class="archive-actions"><button class="btn danger sm" data-tr="${el.id}">Ke Sampah</button></div></div>`).join("")
+        : '<div class="archive-card">Belum ada arsip E-LKPD.</div>';
+      document.querySelectorAll("[data-tr]").forEach((b) => {
+        b.onclick = () => {
+          const id = b.dataset.tr; const el = document.getElementById(id);
+          st.sampah.unshift({ id, lbl: el.dataset.lbl, txt: st.lk[id] });
+          st.lk[id] = ""; el.value = ""; save();
+        };
+      });
+      document.getElementById("sampahBox").innerHTML = st.sampah.length
+        ? st.sampah.map((it, i) => `<div class="archive-card"><strong>${it.lbl}</strong><div>${it.txt}</div><div class="archive-actions"><button class="btn sm" data-rs="${i}">Pulihkan</button><button class="btn danger sm" data-rm="${i}">Hapus</button></div></div>`).join("")
+        : '<div class="archive-card">Sampah kosong.</div>';
+      document.querySelectorAll("[data-rs]").forEach((b) => {
+        b.onclick = () => { const i = Number(b.dataset.rs); const it = st.sampah[i]; st.lk[it.id] = it.txt; document.getElementById(it.id).value = it.txt; st.sampah.splice(i, 1); save(); };
+      });
+      document.querySelectorAll("[data-rm]").forEach((b) => { b.onclick = () => { st.sampah.splice(Number(b.dataset.rm), 1); save(); }; });
+    }
+
+    // Asesmen 10 PG (1 per halaman) + 3 Uraian
+    const qz = [
+      { q: "1. Mutasi gen merupakan peristiwa ....", o: ["perubahan jumlah kromosom dalam sel", "perubahan urutan basa nitrogen pada DNA", "pembentukan sel baru melalui pembelahan", "penggabungan dua sel kelamin"], a: 1, ex: "Mutasi gen terjadi pada urutan basa nitrogen di DNA." },
+      { q: "2. DNA normal: ATG – CCA – TTT | DNA mutasi: ATG – CTA – TTT. Jenis mutasi:", o: ["insersi", "delesi", "substitusi", "duplikasi"], a: 2, ex: "Satu basa diganti tanpa mengubah jumlah basa (substitusi)." },
+      { q: "3. Penambahan satu basa nitrogen pada urutan DNA disebut ....", o: ["substitusi", "insersi", "delesi", "inversi"], a: 1, ex: "Insersi adalah penyisipan/penambahan basa." },
+      { q: "4. Mutasi delesi ditandai dengan ....", o: ["penggantian basa nitrogen", "penambahan basa nitrogen", "hilangnya satu atau lebih basa nitrogen", "penggandaan seluruh kromosom"], a: 2, ex: "Delesi berarti penghilangan basa." },
+      { q: "5. Peran DNA dalam pembentukan protein adalah ....", o: ["menyimpan informasi genetik untuk pembentukan protein", "menghasilkan energi untuk seluruh aktivitas sel", "mengubah protein menjadi kromosom", "mengangkut oksigen"], a: 0, ex: "DNA menyimpan informasi genetik ekspresi gen." },
+      { q: "6. Urutan informasi genetik secara sederhana adalah ....", o: ["Protein → DNA → RNA", "RNA → Protein → DNA", "DNA → RNA → Protein", "DNA → Protein → RNA"], a: 2, ex: "Transkripsi (DNA→RNA) lalu translasi (RNA→Protein)." },
+      { q: "7. Apakah setiap mutasi gen selalu menyebabkan perubahan protein?", o: ["Ya, semua mutasi pasti mengubah protein", "Tidak, beberapa mutasi tidak mengubah asam amino yang dihasilkan", "Ya, karena semua perubahan DNA selalu merusak protein", "Tidak, karena DNA tidak berhubungan dengan protein"], a: 1, ex: "Terdapat mutasi diam (silent mutation)." },
+      { q: "8. Anemia sel sabit berkaitan dengan perubahan pada gen ....", o: ["HBB", "insulin", "keratin", "amilase"], a: 0, ex: "Gen HBB menyandi rantai beta-globin hemoglobin." },
+      { q: "9. Mutasi yang berkaitan dengan anemia sel sabit merupakan jenis ....", o: ["insersi", "delesi", "substitusi", "duplikasi"], a: 2, ex: "Mutasi substitusi pada gen HBB." },
+      { q: "10. Perubahan gen HBB memengaruhi karakteristik sel darah merah karena ....", o: ["gen HBB mengatur pembentukan hemoglobin yang sifatnya dapat berubah", "gen HBB menghilangkan seluruh DNA dalam sel", "mutasi selalu menghentikan sel", "sel darah merah tidak memiliki protein"], a: 0, ex: "HbS mengubah kelenturan sel darah merah." }
+    ];
+    let qIdx = 0;
+    function renderQz() {
+      const item = qz[qIdx];
+      document.getElementById("qzProg").style.width = `${Math.round(((qIdx + 1) / qz.length) * 100)}%`;
+      document.getElementById("qzStage").innerHTML = `<div class="box"><strong>Soal ${qIdx + 1} dari ${qz.length}</strong><p>${item.q}</p>${
+        item.o.map((opt, oi) => `<label style="display:block;margin:5px 0;cursor:pointer"><input type="radio" name="qcur" value="${oi}" ${st.qzAns[qIdx] === oi ? "checked" : ""}/> ${String.fromCharCode(65 + oi)}. ${opt}</label>`).join("")
+      }</div>`;
+      document.querySelectorAll('input[name="qcur"]').forEach((r) => {
+        r.onchange = () => { st.qzAns[qIdx] = Number(r.value); save(); };
+      });
+    }
+    document.getElementById("qzPrev").onclick = () => { qIdx = Math.max(0, qIdx - 1); renderQz(); };
+    document.getElementById("qzNext").onclick = () => { qIdx = Math.min(qz.length - 1, qIdx + 1); renderQz(); };
+    ["ur1", "ur2", "ur3"].forEach((id) => { const el = document.getElementById(id); el.value = st.uraian[id] || ""; el.oninput = () => { st.uraian[id] = el.value; save(); }; });
+
+    document.getElementById("qzSubmit").onclick = () => {
+      let benar = 0;
+      const rows = qz.map((item, i) => {
+        const pick = st.qzAns[i];
+        const ok = pick === item.a;
+        if (ok) benar++;
+        return `<div class="archive-card"><strong>Soal ${i + 1}:</strong> ${ok ? '<span class="badge-done">Benar</span>' : "Kurang tepat"} (Kunci: ${String.fromCharCode(65 + item.a)}) — ${item.ex}</div>`;
+      });
+      const nilaiPG = benar * 10;
+      st.qzSubmitted = true; save();
+      const fb = document.getElementById("qzFb"); fb.className = "fb ok";
+      fb.textContent = `Nilai Pilihan Ganda: ${nilaiPG}/100 (${benar}/10 benar). Soal uraian disimpan terpisah untuk diperiksa guru.`;
+      document.getElementById("qzReview").innerHTML = `<h3>Pembahasan PG</h3>${rows.join("")}`;
+    };
+    document.getElementById("sendAsBoard").onclick = () => {
+      let benar = 0; qz.forEach((it, i) => { if (st.qzAns[i] === it.a) benar++; });
+      const uCount = ["ur1", "ur2", "ur3"].filter((k) => (st.uraian[k] || "").trim()).length;
+      st.board.as.unshift({ who: who(), txt: `PG: ${benar * 10}/100 • Uraian terisi: ${uCount}/3 • Mood: ${st.rf.mood || "-"}`, t: now() });
+      save(); alert("Terkirim ke tab Asesmen & Refleksi di Papan Kelas.");
+    };
+    renderQz();
+
+    // Game Refleksi: MISI TERAKHIR: DETEKTIF DNA
+    function setRfStep(i) {
+      document.querySelectorAll("[data-rs]").forEach((t) => t.classList.toggle("active", Number(t.dataset.rs) === i));
+      document.querySelectorAll("[data-rp]").forEach((p) => p.classList.toggle("active", Number(p.dataset.rp) === i));
+      document.getElementById("rfProg").style.width = `${Math.round(((i + 1) / 5) * 100)}%`;
+      if (i === 4) {
+        document.getElementById("rfSummary").innerHTML = `<div class="box"><strong>Scan:</strong> ${st.rf.mood || "-"}<br/><strong>Pesan:</strong> ${st.rf.rf3a || "-"}<br/><strong>Penasaran:</strong> ${st.rf.rf3b || "-"}</div>`;
+      }
+    }
+    document.querySelectorAll("[data-rs]").forEach((t) => { t.onclick = () => setRfStep(Number(t.dataset.rs)); });
+    document.querySelectorAll("[data-rnext]").forEach((b) => { b.onclick = () => setRfStep(Number(b.dataset.rnext)); });
+    document.querySelectorAll("[data-rprev]").forEach((b) => { b.onclick = () => setRfStep(Number(b.dataset.rprev)); });
+
+    const moodMsgs = {
+      green: "Keren! Tetap pertahankan ketelitianmu saat membaca data genetika.",
+      yellow: "Sudah di jalur yang tepat! Ulangi bagian yang masih terasa samar dengan santai.",
+      red: "Tidak apa-apa—memahami genetika memang bertahap. Coba buka kembali ringkasan materi atau diskusi dengan guru."
+    };
+    document.querySelectorAll(".mood-card").forEach((c) => {
+      const m = c.dataset.mood;
+      if (st.rf.mood === m) c.classList.add("active");
+      c.onclick = () => {
+        st.rf.mood = m; save();
+        document.querySelectorAll(".mood-card").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        const fb = document.getElementById("moodMsg"); fb.className = "fb ok"; fb.textContent = moodMsgs[m];
+      };
+    });
+    ["rf2a","rf2b","rf2c","rf3a","rf3b","rf3c"].forEach((id) => {
+      const el = document.getElementById(id); el.value = st.rf[id] || ""; el.oninput = () => { st.rf[id] = el.value; save(); };
+    });
+    document.getElementById("saveRefBtn").onclick = () => {
+      save(); const fb = document.getElementById("rfFb"); fb.className = "fb ok"; fb.textContent = "Refleksi tersimpan.";
+    };
+    document.getElementById("sendRfBoard").onclick = () => {
+      st.board.as.unshift({ who: who(), txt: `Refleksi (${st.rf.mood || "-"}): ${st.rf.rf3a || "-"}`, t: now() });
+      save(); alert("Refleksi terkirim ke Papan Kelas.");
+    };
+
+    // Papan Kelas Terpisah
+    document.querySelectorAll("[data-bt]").forEach((t) => {
+      t.onclick = () => {
+        document.querySelectorAll("[data-bt]").forEach((x) => x.classList.remove("active"));
+        t.classList.add("active");
+        ["bt-pem", "bt-lk", "bt-as"].forEach((id) => document.getElementById(id).classList.toggle("active", id === t.dataset.bt));
+      };
+    });
+    function renderBoards() {
+      const fill = (id, arr, empty) => {
+        document.getElementById(id).innerHTML = arr.length
+          ? arr.map((r) => `<div class="archive-card"><strong>${r.who}</strong> (${r.t})<div>${r.txt}</div></div>`).join("")
+          : `<div class="archive-card">${empty}</div>`;
+      };
+      fill("bt-pem", st.board.pem, "Belum ada jawaban pemantik.");
+      fill("bt-lk", st.board.lk, "Belum ada kiriman E-LKPD.");
+      fill("bt-as", st.board.as, "Belum ada hasil asesmen/refleksi.");
+    }
+
+    renderSide(); renderBoards(); updateProgs = () => {};
+  </script>
+</body>
+</html>
